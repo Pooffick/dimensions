@@ -117,7 +117,6 @@ function changeZoom(factor) { if(!image)return; const max = Math.min(4,8192/Math
 async function loadFile(file) {
   if(!file)return;
   if(!/^image\/(png|jpeg|webp|gif|bmp|x-ms-bmp)$/.test(file.type))return toast('Выберите PNG, JPG, WebP, GIF или BMP.');
-  if(file.size>30*1024*1024)return toast('Изображение больше 30 МБ. Выберите файл поменьше.');
   const request=++loadSerial,url=URL.createObjectURL(file), next=new Image();
   try {
     next.src=url;await next.decode();if(request!==loadSerial)return;

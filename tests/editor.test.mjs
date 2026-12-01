@@ -12,6 +12,22 @@ function editorContext(localStorage){
  return vm.createContext({documentEvents,windowEvents,localStorage,...measurement,assert,console,Intl,Math,Number,JSON,structuredClone,devicePixelRatio:1,setTimeout:()=>1,clearTimeout(){},document:{querySelector:()=>null,getElementById:node,querySelectorAll:()=>[],addEventListener(k,f){documentEvents[k]=f;}},window:{addEventListener(k,f){windowEvents[k]=f;}},ResizeObserver:class{observe(){}}});
 }
 
+test('editor opens a file above 30 MiB when its pixel dimensions fit', async () => {
+ const editor = editorContext();
+ editor.Image = class {
+   naturalWidth = 4000;
+   naturalHeight = 3000;
+   async decode(){}
+ };
+ editor.URL = {createObjectURL:()=>'blob:large-image',revokeObjectURL(){}};
+ await vm.runInContext(source+`
+   loadFile({type:'image/bmp',name:'large.bmp',size:36*1024*1024}).then(() => {
+     assert.equal($('image-info').textContent,'large.bmp · 4000 × 3000 px');
+     assert.equal($('empty').hidden,true);
+   });
+ `,editor);
+});
+
 test('editor recalculates, calibrates and restores scale through undo',()=>{
  vm.runInContext(source+`
 
